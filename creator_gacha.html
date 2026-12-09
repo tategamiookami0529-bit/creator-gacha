@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17152d">
+<title>CREATOR GACHA</title>
+<style>
+:root{--bg:#111827;--panel:#202d42;--panel2:#293952;--text:#f8fafc;--muted:#aab7c8;--gold:#f5cf67;--purple:#b99aff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#29345a,#101827 58%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{max-width:850px;margin:auto;padding:18px 14px 40px}.header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.brand{font-size:clamp(22px,5vw,34px);font-weight:900;letter-spacing:1px}.sub{font-size:11px;color:var(--muted);letter-spacing:2px}.pill{background:#3a3157;color:#dfd1ff;border:1px solid #69579a;border-radius:99px;padding:6px 10px;font-size:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat,.panel{background:linear-gradient(145deg,#25344b,#1b2638);border:1px solid #35445b;border-radius:17px;padding:15px}.label{font-size:12px;color:var(--muted)}.value{font-size:25px;font-weight:850;color:var(--gold);margin-top:3px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.tab,button{border:0;border-radius:12px;padding:12px 10px;font-weight:750;font-size:14px;cursor:pointer}.tab{background:#29374d;color:#cbd5e1}.tab.active{background:#7658c8;color:white;box-shadow:0 5px 18px #7658c855}
+button{background:#7658c8;color:white}button.secondary{background:#35465e}button.gold{background:linear-gradient(100deg,#f0c75e,#d89b3a);color:#211a0b}button:disabled{opacity:.4;cursor:not-allowed}
+.banner{background:linear-gradient(135deg,#48346e,#272c54 65%,#1d3850);border:1px solid #7964a8;border-radius:18px;padding:18px;margin:12px 0}.banner h2{margin:7px 0;font-size:24px}.banner p{margin:0;color:#ded5f6;font-size:13px}.rarities{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}.rarity{padding:7px 11px;border-radius:10px;background:#171e32;font-weight:900;font-size:13px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted)}.small{font-size:12px}.prob{display:grid;grid-template-columns:48px 1fr 42px;gap:9px;align-items:center;margin:9px 0;font-size:13px}.bar{height:8px;background:#39475c;border-radius:99px;overflow:hidden}.bar span{display:block;height:100%;border-radius:99px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}.notice{background:#26374c;border-radius:12px;padding:11px;color:var(--gold);font-size:13px;margin-top:12px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.card{background:#26364c;border:1px solid #3b4b62;border-radius:14px;padding:13px;min-width:0}.card .symbol{font-size:28px;margin:4px 0}.card h3{font-size:15px;margin:2px 0 5px;overflow-wrap:anywhere}.tag{font-size:11px;font-weight:900;letter-spacing:.5px}.locked{filter:grayscale(1);opacity:.55}.section{margin-top:18px}.section h3{font-size:16px;margin:0 0 9px}.progress{height:9px;background:#3b4a60;border-radius:99px;overflow:hidden}.progress span{display:block;height:100%;background:linear-gradient(90deg,#62d3ac,#f4d16e)}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}.result .card{text-align:center}
+.train{display:flex;align-items:center;justify-content:space-between;gap:10px}.train button{padding:9px 11px;font-size:12px}.footer{text-align:center;color:#77869b;font-size:11px;margin-top:20px}
+@media(max-width:420px){.wrap{padding:14px 10px 30px}.stat,.panel{padding:12px}.actions{grid-template-columns:1fr}.cards{gap:8px}.card{padding:11px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="header"><div><div class="brand">CREATOR GACHA</div><div class="sub">ULTIMATE YOUTUBER COLLECTION</div></div><span class="pill">SEASON 01</span></header>
+<div class="stats">
+ <div class="stat"><div class="label">所持コイン</div><div class="value" id="coins">3,000 G</div></div>
+ <div class="stat"><div class="label">図鑑登録</div><div class="value" id="collection">0 / 9</div></div>
+</div>
+<div class="row small muted" style="margin-top:10px"><span id="pullCount">総ガチャ回数：0回</span><span id="ownedCount">所持キャラ：0人</span></div>
+<nav class="tabs"><button class="tab active" data-tab="gacha">🎲 ガチャ</button><button class="tab" data-tab="book">📚 図鑑</button><button class="tab" data-tab="training">⬆️ 育成</button></nav>
+<main id="app"></main>
+<div class="footer">CREATOR GACHA v1.1 · データはこのブラウザ内に保存されます</div>
+</div>
+<script>
+const characters=[
+ {id:"hika",name:"HIKAKIN",rarity:"UR",type:"エンタメ",power:1000},
+ {id:"hajime",name:"はじめしゃちょー",rarity:"SSR",type:"エンタメ",power:800},
+ {id:"tokai",name:"東海オンエア",rarity:"SSR",type:"グループ",power:850},
+ {id:"fischers",name:"Fischer's",rarity:"SR",type:"グループ",power:600},
+ {id:"kemio",name:"kemio",rarity:"SR",type:"エンタメ",power:580},
+ {id:"bon",name:"水溜りボンド",rarity:"R",type:"グループ",power:400},
+ {id:"seikin",name:"SEIKIN",rarity:"R",type:"エンタメ",power:420},
+ {id:"sushi",name:"すしらーめん《りく》",rarity:"N",type:"実験・企画",power:250},
+ {id:"quiz",name:"QuizKnock",rarity:"N",type:"知識・クイズ",power:280}
+];
+const colors={UR:"#f5cf67",SSR:"#c3a2ff",SR:"#70caff",R:"#7cdda5",N:"#aab7c8"};
+const STORAGE="creatorGachaSave_v1";
+const defaults={coins:3000,inventory:{},pulls:0};
+let state=load();
+let currentTab="gacha",lastResults=[],notice="ガチャを引いてYouTuberを集めよう！";
+function load(){try{const x=JSON.parse(localStorage.getItem(STORAGE));if(x&&typeof x.coins==="number"&&x.inventory)return x;}catch(e){}return structuredClone(defaults);}
+function save(){localStorage.setItem(STORAGE,JSON.stringify(state));}
+function owned(){return Object.keys(state.inventory).length;}
+function totalOwned(){return Object.values(state.inventory).reduce((a,x)=>a+x.count,0);}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function updateStats(){document.getElementById("coins").textContent=state.coins.toLocaleString()+" G";document.getElementById("collection").textContent=owned()+" / "+characters.length;document.getElementById("pullCount").textContent="総ガチャ回数："+state.pulls+"回";document.getElementById("ownedCount").textContent="所持キャラ："+totalOwned()+"人";}
+function setTab(tab){currentTab=tab;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));render();}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
+function draw(){const n=Math.random()*100;let rarity=n<1?"UR":n<5?"SSR":n<20?"SR":n<50?"R":"N";const pool=characters.filter(c=>c.rarity===rarity);return pool[Math.floor(Math.random()*pool.length)];}
+function pull(amount){const cost=amount*300;if(state.coins<cost){notice="コインが足りないよ！";render();return;}lastResults=[];for(let i=0;i<amount;i++){const c=draw();lastResults.push(c);if(state.inventory[c.id])state.inventory[c.id].count++;else state.inventory[c.id]={count:1,level:1};}state.coins-=cost;state.pulls+=amount;notice=amount+"回ガチャを引いたよ！";save();render();}
+function upgrade(id){const item=state.inventory[id];if(!item)return;const cost=item.level*500;if(state.coins<cost){notice="育成コインが足りないよ！";render();return;}state.coins-=cost;item.level++;notice=characters.find(c=>c.id===id).name+"のレベルが上がった！";save();render();}
+function card(c,extra=""){const has=!!state.inventory[c.id];return `<article class="card ${has?"":"locked"}"><div class="row"><span class="tag" style="color:${colors[c.rarity]}">${c.rarity}</span><span class="small muted">${has?"所持："+state.inventory[c.id].count:"未獲得"}</span></div><div class="symbol">${has?"🎥":"🔒"}</div><h3>${has?esc(c.name):"？？？？？？"}</h3><div class="small muted">${has?esc(c.type)+" · 基礎パワー "+c.power:"まだ出会っていない"}</div>${extra}</article>`;}
+function render(){updateStats();const app=document.getElementById("app");
+if(currentTab==="gacha"){app.innerHTML=`<section class="banner"><span class="pill">PICK UP COLLECTION</span><h2>人気クリエイターガチャ</h2><p>個性豊かなYouTuberを仲間にしよう！</p><div class="rarities"><span class="rarity" style="color:${colors.UR}">UR 1%</span><span class="rarity" style="color:${colors.SSR}">SSR 4%</span><span class="rarity" style="color:${colors.SR}">SR 15%</span></div></section>
+<section class="panel"><h3 style="margin:0 0 12px">排出確率</h3>${[["UR",1],["SSR",4],["SR",15],["R",30],["N",50]].map(([r,p])=>`<div class="prob"><b style="color:${colors[r]}">${r}</b><div class="bar"><span style="width:${p}%;background:${colors[r]}"></span></div><b>${p}%</b></div>`).join("")}<div class="actions"><button onclick="pull(1)" ${state.coins<300?"disabled":""}>✨ 1回ガチャ · 300 G</button><button class="gold" onclick="pull(10)" ${state.coins<3000?"disabled":""}>⚡ 10連ガチャ · 3,000 G</button></div><div class="notice">${esc(notice)}</div></section>
+${lastResults.length?`<section class="section"><h3>🎉 ガチャ結果</h3><div class="result">${lastResults.map(c=>`<article class="card"><div class="tag" style="color:${colors[c.rarity]}">${c.rarity}</div><div class="symbol">🎬</div><h3>${esc(c.name)}</h3><div class="small muted">${esc(c.type)}</div></article>`).join("")}</div></section>`:"" }
+<p class="small muted">※各抽選は独立しています。天井・確定枠はありません。ゲーム内コインのみを使用します。</p>`;}
+if(currentTab==="book"){app.innerHTML=`<section class="panel"><div class="row"><h3 style="margin:0">COLLECTION BOOK</h3><b style="color:var(--gold)">${Math.round(owned()/characters.length*100)}%</b></div><p class="small muted">集めたクリエイターをチェックしよう。</p><div class="progress"><span style="width:${owned()/characters.length*100}%"></span></div></section>${["UR","SSR","SR","R","N"].map(r=>`<section class="section"><h3 style="color:${colors[r]}">${r}</h3><div class="cards">${characters.filter(c=>c.rarity===r).map(c=>card(c)).join("")}</div></section>`).join("")}`;}
+if(currentTab==="training"){const list=characters.filter(c=>state.inventory[c.id]);app.innerHTML=`<section class="panel"><h3 style="margin:0">TRAINING CENTER</h3><p class="small muted">コインを使ってレベルアップ！次の育成費用はレベル×500 G。</p></section>${list.length?`<div class="cards">${list.map(c=>{const item=state.inventory[c.id],cost=item.level*500;return `<article class="card"><div class="tag" style="color:${colors[c.rarity]}">${c.rarity}</div><div class="symbol">🎥</div><h3>${esc(c.name)}</h3><p class="small muted">Lv. ${item.level} · 所持数 ${item.count}</p><div class="small" style="color:var(--gold);margin:10px 0">育成費用：${cost.toLocaleString()} G</div><button style="width:100%" onclick="upgrade('${c.id}')" ${state.coins<cost?"disabled":""}>レベルアップ</button></article>`}).join("")}</div>`:`<section class="panel" style="text-align:center;margin-top:12px"><div style="font-size:35px">🎲</div><h3>まだ仲間がいないよ</h3><p class="small muted">ガチャでYouTuberを獲得しよう！</p><button onclick="setTab('gacha')">ガチャへ</button></section>`}<div class="notice">${esc(notice)}</div>`;}
+}
+render();
+</script>
+</body>
+</html>
